@@ -48,6 +48,14 @@ Important to note that date and time is serialized here as `long` (milliseconds 
 ### DTO Example:
 ```java
 public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, HasAuthor {
+	// you'll understand how these constants are used later, see Validation section
+	public static final String FN_IDENTIFIER = "identifier";
+	public static final int FN_IDENTIFIER_SIZE = 64;
+	public static final String FN_NAME = "name";
+	public static final int FN_NAME_SIZE = 45;
+	public static final String FN_SERIAL_NUMBER = "serialNumber";
+	public static final int FN_SERIAL_NUMBER_SIZE = 36;
+
 	private Long id;
 	private long createdAt;
 	private long modifiedAt;
@@ -78,11 +86,12 @@ public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, Ha
 * DAO (Data Access Object) is a layer that communicates with a database. No business logic is expected here. Only pure (de)serialization and storage-dependent code is allowed here
 * EasyCrud assumes usage of a transactional database, like MySQL
 * Base implementation is provided for MySQL ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.java)), but you can provide your own impl
+* DAO assumes that database schema is already there, there are no facilities to generate database schema automatically.
 
 ### Setting-up DAO
 In order to configure DAO for an entity you'll need to do 2 steps:
 
-**Step.1**. Create interface that extends `EasyCrudDao`. In the beginning it will be an empty interface but it is useful because it clarifies particular types and you'll augment it with new methods if needed later on.
+**Step.1**. Create interface that extends `EasyCrudDao` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudDao.html)). In the beginning it will be an empty interface but it is useful because it clarifies particular types and you'll augment it with new methods if needed later on.
 
 Example:
 ```java
@@ -116,10 +125,6 @@ In most situations you won't need to customize DAO. But if you need to, you have
 * This layer is responsible for CRUD workflow. All business logic related to CRUD operations must be triggered from this layer
 * Default pluggable impl `EasyCrudServicePluggableImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.java)) is provided as a part of EasyCrud. it follows [OOD:OCP](https://www.slideshare.net/skarpushin/solid-ood-dry/30) principle by providing an ability to inject an instance of `EasyCrudWireTap` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudWireTap.html)). This is how Validation, Authorization and other business logic can be injected. 
 
-
-
-
-
 ### Setting-up Service
 Setting up Service is pretty much same thing as setting up DAO. There are 2 steps: 
 
@@ -146,4 +151,42 @@ public class DeviceServiceImpl extends EasyCrudServicePluggableImpl<Long, Device
 	// no other class members required, everything else is handled by base class
 }
 ```
-NOTE: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
+NOTE 1: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
+
+NOTE 2: You need to provide message code that corresponds to managed entity. 
+
+## Validation logic
+* Validation logic is considered to be a part of business logic when code verify if data is valid
+* Validation is supposed to be invoked before creating and/or updating row in a database
+* Validation logic is implemented manually for each entity by providing impl of `EasyCrudValidationStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudValidationStrategy.html))
+* This logic is supposed to be injected into Service by using `EasyCrudWireTapValidationImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapValidationImpl.html)) adapter
+* Validation process is basically a process of accumulating list of `ValidationError` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationError.html)) instances in `ValidationContext` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationContext.html)). The latter one contains utility methods for common validation operations.
+
+Example:
+```java
+public class DeviceValidationStrategyImpl extends EasyCrudValidationStrategyAbstract<DeviceRow> {
+	public static final String regexpIdentifier = "^[_a-zA-Z][_a-zA-Z0-9]*";
+
+	@Override
+	protected void doValidateForCreate(DeviceRow dto, ValidationContext ctx) {
+		if (ctx.validateNotEmpty(dto.getName(), DeviceRow.FN_NAME)) {
+			ctx.validateDataLengthLessOrEqual(dto.getName(), DeviceRow.FN_NAME_SIZE, DeviceRow.FN_NAME);
+		}
+
+		if (ctx.validateNotEmpty(dto.getSerialNumber(), DeviceRow.FN_SERIAL_NUMBER)) {
+			ctx.validateDataLengthLessOrEqual(dto.getSerialNumber(), DeviceRow.FN_SERIAL_NUMBER_SIZE,
+					DeviceRow.FN_SERIAL_NUMBER);
+		}
+
+		if (ctx.validateNotEmpty(dto.getIdentifier(), DeviceRow.FN_IDENTIFIER)) {
+			ctx.validateDataLengthLessOrEqual(dto.getIdentifier(), DeviceRow.FN_IDENTIFIER_SIZE,
+					DeviceRow.FN_IDENTIFIER);
+
+			if (!dto.getIdentifier().matches(regexpIdentifier)) {
+				ctx.add(new IdentifierNameExpectedValidationError(DeviceRow.FN_IDENTIFIER));
+			}
+		}
+	}
+}
+```
+NOTE 1: All fields names are constants, i.e. ` DeviceRow.FN_IDENTIFIER`, as well as constants for field sizes like `DeviceRow.FN_IDENTIFIER_SIZE`
