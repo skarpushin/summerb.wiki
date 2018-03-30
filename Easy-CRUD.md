@@ -37,7 +37,7 @@ Dto can be identified by any type of id. EasyCrud supports out of the box:
 * UUID `HasUuid` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/dto/HasUuid.html)). UUID is generated for row if it's not provided
 
 ### DTO Author
-If DTO implements interface `HasAuthor` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/dto/HasAuthor.html)) then EasyCrud will set user from the current ыусгкшен context when row is created or updated. 
+If DTO implements interface `HasAuthor` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/dto/HasAuthor.html)) then EasyCrud will set user from the current security context when row is created or updated. 
 
 ### DTO Timestamps
 If DTO implements `HasTimestamps` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/dto/HasTimestamps.html)) then timestamps will be automatically set by EasyCrud when row is created or updated. 
