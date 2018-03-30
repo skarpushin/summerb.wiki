@@ -41,6 +41,8 @@ If DTO implements interface `HasAuthor` ([javadoc](https://static.javadoc.io/com
 ### DTO Timestamps
 If DTO implements `HasTimestamps` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/dto/HasTimestamps.html)) then timestamps will be automatically set by EasyCrud when row is created or updated. 
 
+This is particularly useful for optimistic locking logic (which is provided by EasyCrud out-of-the-box). 
+
 Important to note that date and time is serialized here as `long` (milliseconds from Epoch in UTC timezone). This way you'll avoid all problems with time zone conversions which happens on all borders (including, jdbc driver, jdbc driver -> database, database, etc...)
 
 ### DTO Example:
@@ -75,7 +77,7 @@ public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, Ha
 * EasyCrud DAO is a class that implements `EasyCrudDao` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudDao.html))
 * DAO (Data Access Object) is a layer that communicates with a database. No business logic is expected here. Only pure (de)serialization and storage-dependent code is allowed here
 * EasyCrud assumes usage of a transactional database, like MySQL
-* Base implementation is provided for MySQL ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.html)), but you can provide your own impl
+* Base implementation is provided for MySQL ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.java)), but you can provide your own impl
 
 ### Setting-up DAO
 In order to configure DAO for an entity you'll need to do 2 steps:
@@ -85,7 +87,9 @@ In order to configure DAO for an entity you'll need to do 2 steps:
 Example:
 ```java
 public interface DeviceDao extends EasyCrudDao<Long, DeviceRow> {
-	// no body needed, all essential methods are inherited from EasyCrudDao
+	// no body needed, all essential methods are inherited from EasyCrudDao: 
+	// create, delete, deleteByQuery, findById, findOneByQuery, query, update
+	// see javadoc for details
 }  
 ```
 
@@ -97,14 +101,49 @@ public class DeviceDaoImpl extends EasyCrudDaoMySqlImpl<Long, DeviceRow> impleme
 	public DeviceDaoImpl() {
 		setDtoClass(DeviceRow.class);
 	}
-	// no other class members required, everythin else is handled by base class
+	// no other class members required, everything else is handled by base class
 }
 ```
 NOTE: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
 
 ### Customizing DAO
-In order to customize DAO you can:
+In most situations you won't need to customize DAO. But if you need to, you have couple options:
 * Extend `EasyCrudDaoMySqlImpl` to modify it's behavior. Here is [an example](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/microservices/articles/impl/AttachmentDaoExtFilesImpl.java) of how it can be customized (note that pretty much all aspects of the DAO are customized).
 * Provide your own impl of `EasyCrudDao`. In this case and IF you're going to use `Query` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/query/Query.html)) you'll need to also provide impl of `QueryToNativeSqlCompiler` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/QueryToNativeSqlCompiler.html))
 
+## Service layer
+* Service is a class that impl `EasyCrudService` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudService.html))
+* This layer is responsible for CRUD workflow. All business logic related to CRUD operations must be triggered from this layer
+* Default pluggable impl `EasyCrudServicePluggableImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.java)) is provided as a part of EasyCrud. it follows [OOD:OCP](https://www.slideshare.net/skarpushin/solid-ood-dry/30) principle by providing an ability to inject an instance of `EasyCrudWireTap` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudWireTap.html)). This is how Validation, Authorization and other business logic can be injected. 
 
+
+
+
+
+### Setting-up Service
+Setting up Service is pretty much same thing as setting up DAO. There are 2 steps: 
+
+**Step.1**. Create interface that extends `EasyCrudService`. 
+
+Example:
+```java
+public interface DeviceService extends EasyCrudService<Long, DeviceRow> {
+	// no body needed, all essential methods are inherited from EasyCrudService
+	// see javadoc for details
+}
+```
+
+**Step 2**. Create class that extends `EasyCrudServicePluggableImpl` and implements the interface that was created on step 1. 
+
+Example:
+```java
+public class DeviceServiceImpl extends EasyCrudServicePluggableImpl<Long, DeviceRow, DeviceDao>
+		implements DeviceService {
+	public DeviceServiceImpl() {
+		setDtoClass(DeviceRow.class);
+		setEntityTypeMessageCode(ENTITY_TYPE_MESSAGE_CODE);
+	}
+	// no other class members required, everything else is handled by base class
+}
+```
+NOTE: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
