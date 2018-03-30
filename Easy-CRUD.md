@@ -1,7 +1,7 @@
 # Context
 SummerB offers an opinionated approach on working with simple CRUD repositories. It's called EasyCrud. It provides building blocks to quickly bootstrap backend aspect of CRUD repository. It takes into account many things including i18n, pagination, validation, security. 
 
-But it's not a full-blown ORM framework. Although there are some facilities to load referenced objects (through `DataSetLoader), there are no facilities to serialize object graphs. 
+But it's not a full-blown ORM framework. Although there are some facilities to load referenced objects (through `DataSetLoader`), there are no facilities to serialize object graphs. 
 
 # Major benefit
 Although EasyCrud takes opinionated approach, it allows you to change many (almost all) aspects of it's implementation. All you need to do is to inject corresponding strategy. 
@@ -156,6 +156,14 @@ public class DeviceServiceImpl extends EasyCrudServicePluggableImpl<Long, Device
 NOTE 1: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
 
 NOTE 2: You need to provide message code that corresponds to managed entity. Service layer is designed to be user-language agnostic, thus no message translation is happening on this layer. 
+
+### Extending Service
+* If you need to affect CRUD operations workflow, then inject this logic using WireTap
+* If you need to add new method, then just add it to service interface and impl
+* If you need to query data, you can consider using simple `Query` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/query/Query.html)) language (it's limited in capabilities, but in most cases it will be sufficient), i.e.
+```java
+findOneByQuery(Query.n().eq(HasEnvId.FN_ENV_ID, envId).eq(DeviceRegRow.FN_DEVICE_ID, deviceId));
+```
 
 ## Validation logic
 * Validation logic is considered to be a part of business logic when code verifies if data is valid
@@ -352,11 +360,13 @@ Here is an example of Spring XML configuration in root context
   * if you have context variables in this path you'll need to
     * Add `HasCommonPathVariable` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/commonpathvars/HasCommonPathVariable.html)) annotation to controller 
     * Specify `QueryNarrowerStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/querynarrower/QueryNarrowerStrategy.html))
-  * You'll need to provide value for `permissionsResolverStrategy` if you want to make use of security-trimmed UI approach. Tihs effectively means that client will be able to request permissions and get them as a result of a query
-* This REST controller returns either `SingleItemResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/dto/SingleItemResult.html)) or `MultipleItemsResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/dto/MultipleItemsResult.html)). Ad as you can see it contains data itself as well as:
+  * You'll need to provide value for `permissionsResolverStrategy` if you want to make use of security-trimmed UI approach. This effectively means that client will be able to request permissions and get them as a result of a query
+* This REST controller returns either `SingleItemResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/dto/SingleItemResult.html)) or `MultipleItemsResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/dto/MultipleItemsResult.html)). And as you can see it contains data itself as well as:
   * Pagination (for `MultipleItemsResult`)
   * Permissions (if asked for)
   * Referenced objects (if asked for)
+* It supports results ordering (sorting) and simple filtering
+* It's Swagger friendly
 
 ### REST methods provided:
 ```
