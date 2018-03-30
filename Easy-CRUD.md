@@ -1,5 +1,5 @@
 # Context
-SummerB offers an opinionated approach on working with simple CRUD repositories. It's called EasyCrud. It provides building blocks to quickly bootstrap backend aspect of CRUD repository. It takes into account many things including i18n, validation, security. 
+SummerB offers an opinionated approach on working with simple CRUD repositories. It's called EasyCrud. It provides building blocks to quickly bootstrap backend aspect of CRUD repository. It takes into account many things including i18n, pagination, validation, security. 
 
 But it's not a full-blown ORM framework. Although there are some facilities to load referenced objects (through `DataSetLoader), there are no facilities to serialize object graphs. 
 
@@ -344,3 +344,63 @@ Here is an example of Spring XML configuration in root context
    </property>
 </bean>
 ```
+
+## REST API Controller
+* EasyCrud provides base implementation for REST API Controller. In order to make use of it you'll need to subclass `EasyCrudRestControllerBase` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.java))
+* Provided impl is trying to be as automatic as possible, but it still requires some guidance from you
+  * You'll need to provide base url path
+  * if you have context variables in this path you'll need to
+    * Add `HasCommonPathVariable` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/commonpathvars/HasCommonPathVariable.html)) annotation to controller 
+    * Specify `QueryNarrowerStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/querynarrower/QueryNarrowerStrategy.html))
+  * You'll need to provide value for `permissionsResolverStrategy` if you want to make use of security-trimmed UI approach. Tihs effectively means that client will be able to request permissions and get them as a result of a query
+* This REST controller returns either `SingleItemResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/dto/SingleItemResult.html)) or `MultipleItemsResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/dto/MultipleItemsResult.html)). Ad as you can see it contains data itself as well as:
+  * Pagination (for `MultipleItemsResult`)
+  * Permissions (if asked for)
+  * Referenced objects (if asked for)
+
+### REST methods provided:
+```
+GET /rest/api/v1/env/{envId}/device => getList
+POST /rest/api/v1/env/{envId}/device => createNewItem
+POST /rest/api/v1/env/{envId}/device/query => getListWithQuery
+DELETE /rest/api/v1/env/{envId}/device/{id} => deleteItem
+GET /rest/api/v1/env/{envId}/device/{id} => getItem
+PUT /rest/api/v1/env/{envId}/device/{id} => updateItem
+```
+
+### Rest controller example:
+```java
+@RestController
+@Secured(SecurityConstants.ROLE_USER)
+@RequestMapping(path = "/rest/api/v1/env/{envId}/device")
+@HasCommonPathVariable(name = "envId", type = Long.class)
+public class DeviceRestController extends EasyCrudRestControllerBase<Long, DeviceRow, DeviceService> {
+	@Autowired
+	private DeviceAuthStrategy deviceAuthStrategy;
+
+	public DeviceRestController(DeviceService service) {
+		super(service);
+		queryNarrowerStrategy = new QueryNarrowerByCommonPathVariable(HasEnvId.FN_ENV_ID);
+	}
+
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		super.afterPropertiesSet();
+		permissionsResolverStrategy = new PermissionsResolverStrategyRowAuthImpl<Long, DeviceRow>(deviceAuthStrategy);
+	}
+}
+``` 
+
+### HasCommonPathVariable arguments resolver
+If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotations, then don't forget to configure arguments resolver:
+```xml
+<mvc:annotation-driven>
+	<mvc:argument-resolvers>
+		<bean class="org.summerb.approaches.jdbccrud.rest.commonpathvars.PathVariablesMapArgumentResolver" />
+	</mvc:argument-resolvers>
+</mvc:annotation-driven>
+```
+
+### Resolving references
+TBD
+
