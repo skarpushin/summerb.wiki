@@ -1,42 +1,26 @@
 # Context
-SummerB offers an opinionated approach on working with simple CRUD repositories. It's called EasyCrud. 
+SummerB offers an opinionated approach on working with simple CRUD repositories. It's called EasyCrud. It provides building blocks to quickly bootstrap backend aspect of CRUD repository. It takes into account many things including i18n, validation, security. 
 
-It's not a full-blown ORM framework. Although there are some facilities to load referenced objects (through `DataSetLoader` [javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/relations/DataSetLoader.html)), there are no facilities to serialize object graphs. 
+But it's not a full-blown ORM framework. Although there are some facilities to load referenced objects (through `DataSetLoader), there are no facilities to serialize object graphs. 
 
 # Major benefit
-Although EasyCrud takes opinionated approach it allows you to change many (almost any) aspects of it's implementation. All you need to do is to inject corresponding strategy. 
+Although EasyCrud takes opinionated approach, it allows you to change many (almost all) aspects of it's implementation. All you need to do is to inject corresponding strategy. 
 
 In practice it means you'll have to create several classes, but implementation will be mostly inherited, thus amount of boiler-plate code will be minimized. 
 
-# Terms
-When working with EasyCrud you'll be using following terms:
-* DTO - Data Transfer Object
-  * IDs
-  * Author
-  * Timestamps
-* DAO - Data Access Layer
-  * Standard implementation
-  * Customizing
-* Service - Service object to orchestrate CRUD operations
-  * Standard implementation
-  * WireTap
-  * Spring configuration
-* Query - very simple querying abstraction (for limited cases only)
-* Validation
-* Authorization
-* REST API
-  * Basic REST controller
-  * Query narrowing
-  * Permissions
-  * Loading references
-  * Integration with Swagger
-* Automatic loading of referenced objects
-  * What is the Reference
-  * References registry
-  * Using `DataSetLoader`
+In order to make use of EasyCrud you'll need to create several interfaces and classes for each entity:
+* DTO class
+* DAO interface and class
+* Service interface and class
+* Optionally. Validation class
+* Optionally. Authorization class
+* Optionally. REST controller class
 
+Please read below for detailed description of each building block.
+
+# EasyCrud building blocks
 ## Data Transfer Object (DTO)
-* DTO is a simple java bean with properties and getters/setters. 
+* DTO is a simple java bean with properties and getters/setters.
 * It's basically should mimic row in a table, all the same fields
 * You can have non-standard field types but then you'll need to customize `RowMapper` which is used by `DAO`
 * There must be no business logic in this class. 
