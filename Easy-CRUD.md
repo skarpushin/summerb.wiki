@@ -163,6 +163,7 @@ NOTE 2: You need to provide message code that corresponds to managed entity. Ser
 * Validation logic is implemented manually for each entity by providing impl of `EasyCrudValidationStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudValidationStrategy.html))
 * This logic is supposed to be injected into Service by using `EasyCrudWireTapValidationImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapValidationImpl.html)) adapter (see example below)
 * Validation process is basically a process of accumulating list of `ValidationError` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationError.html)) instances in `ValidationContext` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationContext.html)). The latter one contains utility methods for common validation operations.
+* List of validation errors are designed to be serialized and transmitted to front-end for rendering. `ValidationErrors` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationErrors.html)) DTO can be used as a parent object when serializing
 
 Example:
 ```java
@@ -194,4 +195,120 @@ public class DeviceValidationStrategyImpl extends EasyCrudValidationStrategyAbst
 NOTE 1: All fields names are constants, i.e. ` DeviceRow.FN_IDENTIFIER`, as well as constants for field sizes like `DeviceRow.FN_IDENTIFIER_SIZE`
 
 NOTE 2: You don't have to use `ValidationContext` methods to validate and add an error. You can just manually perform check you need and just `add` error to context. Like we did here with `IdentifierNameExpectedValidationError` in the example above
+
+## Authorization logic
+* Authorization logic considered to be a part of business logic
+* It's used to decide if users can access and modify particular data
+* Authorization logic could be applicable to the whole Table -OR- on a per-Row basis
+* This logic supposed to be used when performing CRUD operations. 
+* And also it can be used when rendering UI so that we can impl "security trimmed UI" (don't show actions if user don't have permissions for it). In this case our class must also implement `PermissionsResolverPerRow` ([java](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/permissions/PermissionsResolverPerRow.html), or its table-wide counter part)
+* Authorization logic is implemented manually by implementing either `EasyCrudTableAuthStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudTableAuthStrategy.html)) or `EasyCrudPerRowAuthStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudPerRowAuthStrategy.html))
+* This logic is supposed to be injected into Service by using appropriate adapter, either `EasyCrudWireTapTableAuthImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapTableAuthImpl.html)) or `EasyCrudWireTapPerRowAuthImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapPerRowAuthImpl.html)) depending on authorization model you selected for this entity
+* If user is not authorized then `NotAuthorizedException` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/security/api/exceptions/NotAuthorizedException.html)) is expected to be thrown. It contains instance of `NotAuthorizedResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/security/api/dto/NotAuthorizedResult.html)) which is designed to be serialized and transmitted to the front-end or used by facade layer
+
+### Setting up Authorization logic
+It's done in 2 steps:
+
+**Step 1**: define interface which extends `EasyCrudTableAuthStrategy` (or `EasyCrudPerRowAuthStrategy`)
+In example: 
+```java
+public interface EnvAuthStrategy
+	extends EasyCrudPerRowAuthStrategy<EnvironmentRow>, PermissionsResolverPerRow<Long, EnvironmentRow> {
+	// no need to add more methods unless you need extra methods
+}
+```
+
+**Step 2**: implement class (I took this row-based authorization impl from one of my pet-projects. I copy-pasted it "as is", it's rather long but gives you a true idea how it can look like)
+```java
+public class EnvAuthStrategyImpl extends EasyCrudPerRowAuthStrategyAbstract<EnvironmentRow, User>
+		implements EnvAuthStrategy, PermissionsResolverPerRow<Long, EnvironmentRow> {
+	public static final String ENV = "env";
+
+	@Autowired
+	private PermissionService permissionService;
+
+	@Override
+	public void assertAuthorizedToCreate(EnvironmentRow dto) throws NotAuthorizedException {
+		if (isPermittedToCreate()) {
+			return;
+		}
+		throw new NotAuthorizedException(getUser().getDisplayName(), Permissions.CREATE);
+	}
+
+	private boolean isPermittedToCreate() {
+		return permissionService.hasPermission(ENV, getUser().getUuid(), null, Permissions.CREATE);
+	}
+
+	@Override
+	public void assertAuthorizedToRead(EnvironmentRow dto) throws NotAuthorizedException {
+		// special case for background process
+		if (securityContextResolver.hasRole(SecurityConstants.ROLE_BACKGROUND_PROCESS)) {
+			return;
+		}
+
+		// special case for device-as-a-user
+		long envId = dto.getId();
+		if (isAuthorizedDevice(envId)) {
+			return;
+		}
+
+		// case for regular users
+		assertSubjPermission(envId, Permissions.READ);
+	}
+
+	@Override
+	protected void assertAuthorizedToModify(EnvironmentRow dto) throws NotAuthorizedException {
+		// special case for background process
+		if (securityContextResolver.hasRole(SecurityConstants.ROLE_BACKGROUND_PROCESS)) {
+			return;
+		}
+
+		// special case for device-as-a-user
+		Long envId = dto.getId();
+		if (isAuthorizedDevice(envId)) {
+			return;
+		}
+
+		assertSubjPermission(envId, Permissions.UPDATE);
+	}
+	
+	private boolean isAuthorizedDevice(long envId) {
+		User user = getUser();
+		if (user instanceof DeviceAsUser) {
+			long userEnvId = ((DeviceAsUser) user).getEnvId();
+			if (userEnvId == envId) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void assertSubjPermission(Long envId, String permission) throws NotAuthorizedException {
+		if (isPermittedTo(envId, permission)) {
+			return;
+		}
+		throw new NotAuthorizedException(getUser().getDisplayName(), permission, "env:" + envId);
+	}
+
+	private boolean isPermittedTo(Long envId, String permission) {
+		return permissionService.hasPermission(ENV, getUser().getUuid(), "" + envId, permission);
+	}
+
+	@Override
+	public Map<String, Boolean> resolvePermissions(EnvironmentRow optionalDto, PathVariablesMap contextVariables) {
+		Map<String, Boolean> ret = new HashMap<>();
+		ret.put(Permissions.CREATE, isPermittedToCreate());
+		if (optionalDto == null) {
+			return ret;
+		}
+
+		ret.put(Permissions.READ, isPermittedTo(optionalDto.getId(), Permissions.READ));
+		boolean toModify = isPermittedTo(optionalDto.getId(), Permissions.UPDATE);
+		ret.put(Permissions.UPDATE, toModify);
+		ret.put(Permissions.DELETE, toModify);
+
+		return ret;
+	}
+}
+```
 
