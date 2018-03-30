@@ -14,8 +14,8 @@ In order to make use of EasyCrud you'll need to create several interfaces and cl
 * Service interface and class
 * Optionally. Validation class
 * Optionally. Authorization class
-* Optionally. REST controller class
 * Setup wiring of all created beans
+* Optionally. REST controller class
 
 Please read below for detailed description of each building block.
 
@@ -159,6 +159,7 @@ NOTE 2: You need to provide message code that corresponds to managed entity. Ser
 
 ## Validation logic
 * Validation logic is considered to be a part of business logic when code verifies if data is valid
+* It's optional, you don't have to provide it
 * Validation is supposed to be invoked before creating and/or updating row in a database
 * Validation logic is implemented manually for each entity by providing impl of `EasyCrudValidationStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudValidationStrategy.html))
 * This logic is supposed to be injected into Service by using `EasyCrudWireTapValidationImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapValidationImpl.html)) adapter (see example below)
@@ -198,10 +199,11 @@ NOTE 2: You don't have to use `ValidationContext` methods to validate and add an
 
 ## Authorization logic
 * Authorization logic considered to be a part of business logic
+* It's optional, you don't have to provide it
 * It's used to decide if users can access and modify particular data
 * Authorization logic could be applicable to the whole Table -OR- on a per-Row basis
 * This logic supposed to be used when performing CRUD operations. 
-* And also it can be used when rendering UI so that we can impl "security trimmed UI" (don't show actions if user don't have permissions for it). In this case our class must also implement `PermissionsResolverPerRow` ([java](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/permissions/PermissionsResolverPerRow.html), or its table-wide counter part)
+* And also it can be used when rendering UI so that we can impl "security trimmed UI" (don't show actions if user don't have permissions for it). In this case our class must also implement `PermissionsResolverPerRow` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/rest/permissions/PermissionsResolverPerRow.html), or its table-wide counter part)
 * Authorization logic is implemented manually by implementing either `EasyCrudTableAuthStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudTableAuthStrategy.html)) or `EasyCrudPerRowAuthStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudPerRowAuthStrategy.html))
 * This logic is supposed to be injected into Service by using appropriate adapter, either `EasyCrudWireTapTableAuthImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapTableAuthImpl.html)) or `EasyCrudWireTapPerRowAuthImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapPerRowAuthImpl.html)) depending on authorization model you selected for this entity
 * If user is not authorized then `NotAuthorizedException` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/security/api/exceptions/NotAuthorizedException.html)) is expected to be thrown. It contains instance of `NotAuthorizedResult` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/security/api/dto/NotAuthorizedResult.html)) which is designed to be serialized and transmitted to the front-end or used by facade layer
@@ -312,3 +314,33 @@ public class EnvAuthStrategyImpl extends EasyCrudPerRowAuthStrategyAbstract<Envi
 }
 ```
 
+## Wiring it all together
+Here is an example of Spring XML configuration in root context
+```xml
+<bean id="deviceAuthStrategy" class="ru.skarpushin.smarthome.devicesgate.services.envconfig.impl.device.DeviceAuthStrategyImpl" />
+<bean id="deviceService" class="ru.skarpushin.smarthome.devicesgate.services.envconfig.impl.device.DeviceServiceImpl">
+   <property name="dao">
+      <bean class="ru.skarpushin.smarthome.devicesgate.services.envconfig.impl.device.DeviceDaoImpl">
+         <property name="dataSource" ref="dataSource" />
+         <property name="tableName" value="devices" />
+      </bean>
+   </property>
+   <property name="wireTap">
+      <bean class="org.summerb.approaches.jdbccrud.impl.wireTaps.EasyCrudWireTapDelegatingImpl">
+         <constructor-arg>
+            <util:list>
+               <bean class="org.summerb.approaches.jdbccrud.impl.wireTaps.EasyCrudWireTapValidationImpl">
+                  <constructor-arg>
+                     <bean class="ru.skarpushin.smarthome.devicesgate.services.envconfig.impl.device.DeviceValidationStrategyImpl" />
+                  </constructor-arg>
+               </bean>
+               <bean class="org.summerb.approaches.jdbccrud.impl.wireTaps.EasyCrudWireTapPerRowAuthImpl">
+                  <constructor-arg ref="deviceAuthStrategy" />
+               </bean>
+               <bean class="org.summerb.approaches.jdbccrud.impl.wireTaps.EasyCrudWireTapEventBusImpl" />
+            </util:list>
+         </constructor-arg>
+      </bean>
+   </property>
+</bean>
+```
