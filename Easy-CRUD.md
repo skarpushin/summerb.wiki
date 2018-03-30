@@ -24,7 +24,7 @@ Please read below for detailed description of each building block.
 * It's basically should mimic row in a table, all the same fields
 * You can have non-standard field types but then you'll need to customize `RowMapper` which is used by `DAO`
 * There must be no business logic in this class. 
-* When you need to put a reference to other DTO then you add a field that resembles a foreign key. I.e. if `Document` refers to `User` then `Document` DTO will have field `private long userId`
+* When you need to put a reference to other entity then you need to add a field that resembles a foreign key. I.e. if `Document` refers to `User` then `Document` DTO will have field `private long userId`
 * For security reasons it's advised to implement interface `DtoBase` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/common/DtoBase.html)), because then upon deserialization you can limit number of allowed classes (when using construct `Class.forName`)
 
 ### DTO IDs
@@ -89,7 +89,7 @@ public interface DeviceDao extends EasyCrudDao<Long, DeviceRow> {
 }  
 ```
 
-**Step 2**. Create class that extends `EasyCrudDaoMySqlImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.html)) and implements you're interface that was created at step 1. 
+**Step 2**. Create class that extends `EasyCrudDaoMySqlImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.html)) and implements the interface that was created on step 1. 
 
 Example:
 ```java
@@ -101,3 +101,10 @@ public class DeviceDaoImpl extends EasyCrudDaoMySqlImpl<Long, DeviceRow> impleme
 }
 ```
 NOTE: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
+
+### Customizing DAO
+In order to customize DAO you can:
+* Extend `EasyCrudDaoMySqlImpl` to modify it's behavior. Here is [an example](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/microservices/articles/impl/AttachmentDaoExtFilesImpl.java) of how it can be customized (note that pretty much all aspects of the DAO are customized).
+* Provide your own impl of `EasyCrudDao`. In this case and IF you're going to use `Query` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/query/Query.html)) you'll need to also provide impl of `QueryToNativeSqlCompiler` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/QueryToNativeSqlCompiler.html))
+
+
