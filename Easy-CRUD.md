@@ -27,7 +27,7 @@ When working with EasyCrud you'll be using following terms:
 * Automatic loading of referenced objects
   * What is the Reference
   * References registry
-  * Using DataSetLoader
+  * Using `DataSetLoader`
 * REST API
   * Basic REST controller
   * Query narrowing
@@ -36,13 +36,13 @@ When working with EasyCrud you'll be using following terms:
   * Integration with Swagger
 
 ## DTO
-Important notes: 
+### DTO Definition: 
 * DTO is a simple java bean with properties and getters/setters. 
 * It's basically should mimic row in a table, all the same fields
 * You can have non-standard field types but then you'll need to customize `RowMapper` which is used by `DAO`
 * There must be no business logic in this class. 
-* If this class is a part of a foreign-key relationship then only key-fields should be used. I.e. if `Document` refers to `User` then `DocumentDto` will have field `private long userId`
-* For security reasons it's advised to implement interface DtoBase, because then upon deserialization you can limit number of allowed classes (when using construct `Class.forName`)
+* If this class is a part of a foreign-key relationship then only key-fields should be used. I.e. if `Document` refers to `User` then `Document` DTO will have field `private long userId`
+* For security reasons it's advised to implement interface `DtoBase`, because then upon deserialization you can limit number of allowed classes (when using construct `Class.forName`)
 
 ### DTO IDs
 Each DTO used by EasyCrud must implement interface `HasId<?>` to specify what type of id is used.
@@ -56,5 +56,35 @@ Dto can be identified by any type of id. EasyCrud supports out of the box:
 If DTO implements interface `HasAuthor` then EasyCrud will set user from the current ыусгкшен context when row is created or updated. 
 
 ### DTO Timestamps
-If DTO implements `HasTimestamps` then timestamps will be automatically set by EasyCrud when row is created or updated.
+If DTO implements `HasTimestamps` then timestamps will be automatically set by EasyCrud when row is created or updated. 
+
+Important to note that date and time is serialized here as `long` (milliseconds from Epoch in UTC timezone). This way you'll avoid all problems with time zone conversions which happens on all borders (including, jdbc driver, jdbc driver -> database, database, etc...)
+
+### DTO Example:
+```java
+public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, HasAuthor {
+	private Long id;
+	private long createdAt;
+	private long modifiedAt;
+	private String createdBy;
+	private String modifiedBy;
+
+	private long envId;
+	private String identifier;
+	private String name;
+	private String serialNumber;
+
+	@Override
+	public Long getId() {
+		return id;
+	}
+
+	@Override
+	public void setId(Long id) {
+		this.id = id;
+	}
+	
+	// ...other getters and setters
+}
+```
 
