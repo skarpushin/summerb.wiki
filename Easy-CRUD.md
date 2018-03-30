@@ -15,6 +15,7 @@ In order to make use of EasyCrud you'll need to create several interfaces and cl
 * Optionally. Validation class
 * Optionally. Authorization class
 * Optionally. REST controller class
+* Setup wiring of all created beans
 
 Please read below for detailed description of each building block.
 
@@ -48,7 +49,8 @@ Important to note that date and time is serialized here as `long` (milliseconds 
 ### DTO Example:
 ```java
 public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, HasAuthor {
-	// you'll understand how these constants are used later, see Validation section
+	// you'll understand how these constants are used later
+	// see Validation section
 	public static final String FN_IDENTIFIER = "identifier";
 	public static final int FN_IDENTIFIER_SIZE = 64;
 	public static final String FN_NAME = "name";
@@ -77,7 +79,7 @@ public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, Ha
 		this.id = id;
 	}
 	
-	// ...other getters and setters
+	// ...other getters and setters are omitted
 }
 ```
 
@@ -153,13 +155,13 @@ public class DeviceServiceImpl extends EasyCrudServicePluggableImpl<Long, Device
 ```
 NOTE 1: You need to clarify DTO class by calling `setDtoClass` method in the constructor.
 
-NOTE 2: You need to provide message code that corresponds to managed entity. 
+NOTE 2: You need to provide message code that corresponds to managed entity. Service layer is designed to be user-language agnostic, thus no message translation is happening on this layer. 
 
 ## Validation logic
-* Validation logic is considered to be a part of business logic when code verify if data is valid
+* Validation logic is considered to be a part of business logic when code verifies if data is valid
 * Validation is supposed to be invoked before creating and/or updating row in a database
 * Validation logic is implemented manually for each entity by providing impl of `EasyCrudValidationStrategy` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/EasyCrudValidationStrategy.html))
-* This logic is supposed to be injected into Service by using `EasyCrudWireTapValidationImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapValidationImpl.html)) adapter
+* This logic is supposed to be injected into Service by using `EasyCrudWireTapValidationImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/impl/wireTaps/EasyCrudWireTapValidationImpl.html)) adapter (see example below)
 * Validation process is basically a process of accumulating list of `ValidationError` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationError.html)) instances in `ValidationContext` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/validation/ValidationContext.html)). The latter one contains utility methods for common validation operations.
 
 Example:
@@ -190,3 +192,6 @@ public class DeviceValidationStrategyImpl extends EasyCrudValidationStrategyAbst
 }
 ```
 NOTE 1: All fields names are constants, i.e. ` DeviceRow.FN_IDENTIFIER`, as well as constants for field sizes like `DeviceRow.FN_IDENTIFIER_SIZE`
+
+NOTE 2: You don't have to use `ValidationContext` methods to validate and add an error. You can just manually perform check you need and just `add` error to context. Like we did here with `IdentifierNameExpectedValidationError` in the example above
+
