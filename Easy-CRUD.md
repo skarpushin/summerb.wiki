@@ -148,7 +148,7 @@ public class DeviceServiceImpl extends EasyCrudServicePluggableImpl<Long, Device
 		implements DeviceService {
 	public DeviceServiceImpl() {
 		setDtoClass(DeviceRow.class);
-		setEntityTypeMessageCode(ENTITY_TYPE_MESSAGE_CODE);
+		setEntityTypeMessageCode("term.device");
 	}
 	// no other class members required, everything else is handled by base class
 }
