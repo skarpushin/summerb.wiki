@@ -12,10 +12,10 @@ In order to make use of EasyCrud you'll need to create several interfaces and cl
 * DTO class
 * DAO interface and class
 * Service interface and class
-* Optionally. Validation class
-* Optionally. Authorization interface and class
+* Optional. Validation class
+* Optional. Authorization interface and class
 * Setup wiring of all created beans
-* Optionally. REST controller class
+* Optional. REST controller class
 
 Please read below for detailed description of each building block.
 
@@ -228,7 +228,7 @@ public interface EnvAuthStrategy
 }
 ```
 
-**Step 2**: implement class (I took this row-based authorization impl from one of my pet-projects. I copy-pasted it "as is", it's rather long but gives you a true idea how it can look like)
+**Step 2**: Implement class (in this example we make use of `EasyCrudPerRowAuthStrategyAbstract` to simplify the code)
 ```java
 public class EnvAuthStrategyImpl extends EasyCrudPerRowAuthStrategyAbstract<EnvironmentRow, User>
 		implements EnvAuthStrategy, PermissionsResolverPerRow<Long, EnvironmentRow> {
@@ -238,59 +238,13 @@ public class EnvAuthStrategyImpl extends EasyCrudPerRowAuthStrategyAbstract<Envi
 	private PermissionService permissionService;
 
 	@Override
-	public void assertAuthorizedToCreate(EnvironmentRow dto) throws NotAuthorizedException {
-		if (isPermittedToCreate()) {
-			return;
-		}
-		throw new NotAuthorizedException(getUser().getDisplayName(), Permissions.CREATE);
-	}
-
-	private boolean isPermittedToCreate() {
-		return permissionService.hasPermission(ENV, getUser().getUuid(), null, Permissions.CREATE);
-	}
-
-	@Override
 	public void assertAuthorizedToRead(EnvironmentRow dto) throws NotAuthorizedException {
-		// special case for background process
-		if (securityContextResolver.hasRole(SecurityConstants.ROLE_BACKGROUND_PROCESS)) {
-			return;
-		}
-
-		// special case for device-as-a-user
-		long envId = dto.getId();
-		if (isAuthorizedDevice(envId)) {
-			return;
-		}
-
-		// case for regular users
-		assertSubjPermission(envId, Permissions.READ);
+		assertSubjPermission(dto.getId(), Permissions.READ);
 	}
 
 	@Override
 	protected void assertAuthorizedToModify(EnvironmentRow dto) throws NotAuthorizedException {
-		// special case for background process
-		if (securityContextResolver.hasRole(SecurityConstants.ROLE_BACKGROUND_PROCESS)) {
-			return;
-		}
-
-		// special case for device-as-a-user
-		Long envId = dto.getId();
-		if (isAuthorizedDevice(envId)) {
-			return;
-		}
-
-		assertSubjPermission(envId, Permissions.UPDATE);
-	}
-	
-	private boolean isAuthorizedDevice(long envId) {
-		User user = getUser();
-		if (user instanceof DeviceAsUser) {
-			long userEnvId = ((DeviceAsUser) user).getEnvId();
-			if (userEnvId == envId) {
-				return true;
-			}
-		}
-		return false;
+		assertSubjPermission(dto.getId(), Permissions.UPDATE);
 	}
 
 	private void assertSubjPermission(Long envId, String permission) throws NotAuthorizedException {
@@ -301,13 +255,13 @@ public class EnvAuthStrategyImpl extends EasyCrudPerRowAuthStrategyAbstract<Envi
 	}
 
 	private boolean isPermittedTo(Long envId, String permission) {
-		return permissionService.hasPermission(ENV, getUser().getUuid(), "" + envId, permission);
+		return permissionService.hasPermission(ENV, getUser().getUuid(), envId == null ? null : "" + envId, permission);
 	}
 
 	@Override
 	public Map<String, Boolean> resolvePermissions(EnvironmentRow optionalDto, PathVariablesMap contextVariables) {
 		Map<String, Boolean> ret = new HashMap<>();
-		ret.put(Permissions.CREATE, isPermittedToCreate());
+		ret.put(Permissions.CREATE, isPermittedTo(null, Permissions.CREATE));
 		if (optionalDto == null) {
 			return ret;
 		}
