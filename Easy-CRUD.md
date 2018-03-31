@@ -13,7 +13,7 @@ In order to make use of EasyCrud you'll need to create several interfaces and cl
 * DAO interface and class
 * Service interface and class
 * Optionally. Validation class
-* Optionally. Authorization class
+* Optionally. Authorization interface and class
 * Setup wiring of all created beans
 * Optionally. REST controller class
 
@@ -378,7 +378,7 @@ GET /rest/api/v1/env/{envId}/device/{id} => getItem
 PUT /rest/api/v1/env/{envId}/device/{id} => updateItem
 ```
 
-### Rest controller example:
+### REST controller example:
 ```java
 @RestController
 @Secured(SecurityConstants.ROLE_USER)
