@@ -162,7 +162,7 @@ NOTE 2: You need to provide message code that corresponds to managed entity. Ser
 * If you need to add new method, then just add it to service interface and impl
 * If you need to query data, you can consider using simple `Query` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.14/org/summerb/approaches/jdbccrud/api/query/Query.html)) language (it's limited in capabilities, but in most cases it will be sufficient), i.e.
 ```java
-findOneByQuery(Query.n().eq(HasEnvId.FN_ENV_ID, envId).eq(DeviceRegRow.FN_DEVICE_ID, deviceId));
+findOneByQuery(Query.n().eq("envId", envId).eq("deviceId", deviceId));
 ```
 
 ## Validation logic
