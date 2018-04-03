@@ -366,6 +366,12 @@ If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotati
 </mvc:annotation-driven>
 ```
 
-### Resolving references
-TBD
-
+## Loading object graphs
+* Although it's not an O/R-mapping framework EasyCrud has facilities to load object graphs. It's called `DataSetLoader` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/api/relations/DataSetLoader.html))
+* MAJOR guideline behind design of this functionality was to be non-disruptive, thus no changes to DTOs, Service or other parts of EasyCrud required to make it work
+* Instance of the `DataSet` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataSet.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataSet.java)) is populated with all loaded entities.
+* All loaded rows are placed into maps. See `DataTable` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataTable.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataTable.java))
+* In order to track one-to-many references you can use `DataTable#backRefs` (any ideas how to make it nicer?)
+* Essential requirement for this mechanism to work is to define references between rows. Use `Ref` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/api/dto/relations/Ref.html)) for that
+* All `Ref` must be resolvable by instance of `ReferencesRegistry` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/api/relations/ReferencesRegistry.html)), i.e. you can use simple `ReferencesRegistryPredefinedImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/impl/relations/ReferencesRegistryPredefinedImpl.html))
+* All Services also must be resolvable using impl of `EasyCrudServiceResolver` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/api/EasyCrudServiceResolver.html)). You can use provided impl `EasyCrudServiceResolverSpringImpl` [javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/impl/EasyCrudServiceResolverSpringImpl.html)
