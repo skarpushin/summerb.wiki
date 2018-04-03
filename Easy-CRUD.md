@@ -4,7 +4,9 @@ SummerB offers an opinionated approach on working with simple CRUD repositories.
 But it's not a full-blown ORM framework. Although there are some facilities to load referenced objects (through `DataSetLoader`), there are no facilities to serialize object graphs. 
 
 # Major benefit
-Although EasyCrud takes opinionated approach, it allows you to change many (almost all) aspects of it's implementation. All you need to do is to inject corresponding strategy. 
+It's highly customizable. 
+
+Although it provides many features built-in, it allows you to change many (almost all) aspects of it's implementation. All you need to do is to inject corresponding strategy. 
 
 In practice it means you'll have to create several classes, but implementation will be mostly inherited, thus amount of boiler-plate code will be minimized. 
 
