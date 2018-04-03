@@ -380,11 +380,13 @@ If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotati
 Here is an example how `ReferencesRegistry` can be implemented:
 ```java
 public class Refs extends ReferencesRegistryPredefinedImpl {
-	public static final Ref deviceToEnv = new Ref("deviceEnv", "term.device", "envId", "term.environment", "id",
-			RelationType.PartOf, RefQuantity.Many2One);
+	public static final Ref deviceToEnv = new Ref("deviceEnv", 
+		"term.device", "envId", "term.environment", "id",
+		RelationType.PartOf, RefQuantity.Many2One);
 
-	public static final Ref envToDevices = new Ref("envDevices", "term.environment", "id", "term.device", "envId",
-			RelationType.Aggregates, RefQuantity.One2Many);
+	public static final Ref envToDevices = new Ref("envDevices", 
+		"term.environment", "id", "term.device", "envId",
+		RelationType.Aggregates, RefQuantity.One2Many);
 
 	public Refs() {
 		super(new Ref[] { deviceToEnv, envToDevices });
@@ -408,11 +410,11 @@ It could be as simple as just declaring couple Spring beans, i.e.:
 ### Example use:
 ```java
 DataSet dataSet = new DataSet();
-dataSetLoader.loadObjectAndItsRefs(envId, "term.environment", dataSet, Refs.envToDevices,
-		Refs.deviceAssets);
+dataSetLoader.loadObjectAndItsRefs(envId, "term.environment", 
+	dataSet, Refs.envToDevices, Refs.deviceAssets);
 EnvironmentRow envRow = (EnvironmentRow) dataSet.get("term.environment").find(envId);
-List<DeviceRow> deviceRows = EasyCrudDomUtils.buildReferencedObjectsList(dataSet, envRow, Refs.envToDevices,
-		DeviceRow.class, x -> x);
+List<DeviceRow> deviceRows = EasyCrudDomUtils.buildReferencedObjectsList(
+	dataSet, envRow, Refs.envToDevices, DeviceRow.class, x -> x);
 ```
 NOTE:
 * You can specify multiple references to resolve. Notice how `Refs.deviceAssets` is just added as another value to var args array
