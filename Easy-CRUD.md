@@ -358,6 +358,13 @@ public class MyEasyCrudServices {
 }
 ```
 
+## Injections
+* In the example above you probably noticed how we passed couple arguments to `fromDto` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html#fromDto-java.lang.Class-java.lang.String-java.lang.String-java.lang.Object...-)) and to `fromService` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html#fromService-java.lang.Class-java.lang.String-java.lang.String-java.lang.Object...-)) methods. 
+* Last argument in aforementioned methods is a varargs argument, so you can specify none or as many arguments  as you want
+* Scaffolder will try to inject those into Service (now we assuming that service implementation is provided using `EasyCrudServicePluggableImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.html)) impl)
+* All injections like that are performed in a form of `EasyCrudWireTap` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/EasyCrudWireTap.html)) impl.
+* Scaffolder can automatically convert instances of `EasyCrudValidationStrategy`, `EasyCrudPerRowAuthStrategy`, `EasyCrudTableAuthStrategy` to wireTaps.
+
 # REST API Controller
 * EasyCrud provides base implementation for REST API Controller. In order to make use of it you'll need to subclass `EasyCrudRestControllerBase` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.java))
 * Provided impl is trying to be as automatic as possible, but it still requires some guidance from you
@@ -415,13 +422,6 @@ If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotati
 	</mvc:argument-resolvers>
 </mvc:annotation-driven>
 ```
-
-## Injections
-* In the example above you probably noticed how we passed couple arguments to `fromDto` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html#fromDto-java.lang.Class-java.lang.String-java.lang.String-java.lang.Object...-)) and to `fromService` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html#fromService-java.lang.Class-java.lang.String-java.lang.String-java.lang.Object...-)) methods. 
-* Last argument in aforementioned methods is a varargs argument, so you can specify none or as many arguments  as you want
-* Scaffolder will try to inject those into Service (now we assuming that service implementation is provided using `EasyCrudServicePluggableImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.html)) impl)
-* All injections like that are performed in a form of `EasyCrudWireTap` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/EasyCrudWireTap.html)) impl.
-* Scaffolder can automatically convert instances of `EasyCrudValidationStrategy`, `EasyCrudPerRowAuthStrategy`, `EasyCrudTableAuthStrategy` to wireTaps.
 
 # Read more
 * [Loading object graphs](https://github.com/skarpushin/summerb/wiki/EasyCrud-Loading-object-graphs)
