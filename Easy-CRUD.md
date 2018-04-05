@@ -312,7 +312,7 @@ Here is an example of Spring XML configuration in root context
 </bean>
 ```
 
-## REST API Controller
+# REST API Controller
 * EasyCrud provides base implementation for REST API Controller. In order to make use of it you'll need to subclass `EasyCrudRestControllerBase` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.java))
 * Provided impl is trying to be as automatic as possible, but it still requires some guidance from you
   * You'll need to provide base url path
@@ -327,7 +327,7 @@ Here is an example of Spring XML configuration in root context
 * It supports results ordering (sorting) and simple filtering
 * It's Swagger friendly
 
-# REST methods provided:
+## REST methods provided:
 ```
 GET /rest/api/v1/env/{envId}/device => getList
 POST /rest/api/v1/env/{envId}/device => createNewItem
