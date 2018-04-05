@@ -63,7 +63,7 @@ In order to make it work you need to:
 1. Create classes which will represent your DOM structure
 2. Each DOM class must extend corresponding DTO class
 3. Add fields to DOM classes which will represent references
-4. Use `DomLoader` to load and populate DOM
+4. Use `DomLoader` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/relations/DomLoader.html)) to load and populate DOM
 
 Example:
 ```java
