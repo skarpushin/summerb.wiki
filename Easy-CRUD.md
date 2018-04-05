@@ -8,9 +8,11 @@ It's highly customizable.
 
 Although it provides many features built-in, it allows you to change many (almost all) aspects of it's implementation. All you need to do is to inject corresponding strategy. 
 
-In practice it means you'll have to create several classes, but implementation will be mostly inherited, thus amount of boiler-plate code will be minimized. 
+There are 2 ways to how to initialize EasyCrud for a particular DTO:
+1. Initialize each building manually and wire it all together. This approach gives you maximum control and described in this section. In practice it means you'll have to create several classes, but implementation will be mostly inherited, thus amount of boiler-plate code will be minimized, so it's not that bad
+2. Other option is to use Scaffolding feature which will do some magic and initialize all building blocks automatically based on minimum input information. This described in section below: [Scaffolding](https://github.com/skarpushin/summerb/wiki/Easy-CRUD/_edit#scaffolding)
 
-In order to make use of EasyCrud you'll need to create several interfaces and classes for each entity:
+If you want to have maximum control over EasyCrud, you'll need to create several interfaces and classes for each entity:
 * DTO class
 * DAO interface and class
 * Service interface and class
@@ -325,7 +327,7 @@ Here is an example of Spring XML configuration in root context
 * It supports results ordering (sorting) and simple filtering
 * It's Swagger friendly
 
-### REST methods provided:
+# REST methods provided:
 ```
 GET /rest/api/v1/env/{envId}/device => getList
 POST /rest/api/v1/env/{envId}/device => createNewItem
@@ -335,7 +337,7 @@ GET /rest/api/v1/env/{envId}/device/{id} => getItem
 PUT /rest/api/v1/env/{envId}/device/{id} => updateItem
 ```
 
-### REST controller example:
+## REST controller example:
 ```java
 @RestController
 @Secured(SecurityConstants.ROLE_USER)
@@ -358,7 +360,7 @@ public class DeviceRestController extends EasyCrudRestControllerBase<Long, Devic
 }
 ``` 
 
-### HasCommonPathVariable arguments resolver
+## HasCommonPathVariable arguments resolver
 If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotations, then don't forget to configure arguments resolver:
 ```xml
 <mvc:annotation-driven>
@@ -368,5 +370,8 @@ If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotati
 </mvc:annotation-driven>
 ```
 
-## Read more
+# Scaffolding
+TBD
+
+# Read more
 * [Loading object graphs](https://github.com/skarpushin/summerb/wiki/EasyCrud-Loading-object-graphs)
