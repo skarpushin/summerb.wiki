@@ -53,3 +53,33 @@ NOTE:
 * You can specify multiple references to resolve. Notice how `Refs.deviceAssets` is just added as another value to var args array
 * Every time we're referring to entity type we use `messageCode` the very same one that is returned by `EasyCrudService#getEntityTypeMessageCode`
 * When traversing one-to-many relations it's easier to get list of referencees using provided helper method `EasyCrudDomUtils.buildReferencedObjectsList` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/impl/relations/EasyCrudDomUtils.html#buildReferencedObjectsList-org.summerb.approaches.jdbccrud.api.dto.datapackage.DataSet-TSrcDto-org.summerb.approaches.jdbccrud.api.dto.relations.Ref-java.lang.Class-java.util.function.Function-)). It also allows you to convert data before return (in case you want to build DOM from DTOs)
+
+## Using Domain Object Model
+Why?
+* Instead of working with plain structure of `DataSet` you can create Domain Object Model structure
+* This case is useful when you want to have a list of child objects or you want to have an instance of actual referenced object instead of it's id
+
+In order to make it work you need to:
+1. Create classes which will represent your DOM structure
+2. Each DOM class must extend corresponding DTO class
+3. Add fields to DOM classes which will represent references
+4. Use `DomLoader` to load and populate DOM
+
+Example:
+```java
+public class Device extends DeviceRow {
+	private Env env;
+	private List<Asset> assets;
+	// getters and setters omitted
+}
+
+public class Env extends EnvironmentRow {
+	private List<Device> devices;
+}
+
+// DomLoader is initialized like this
+DomLoader domLoader = new DomLoaderImpl(dataSetLoader, easyCrudServiceResolver);
+
+// somewhere in controller or other backend code
+Env env = domLoader.load(Env.class, envId, Refs.envToDevices);
+```
