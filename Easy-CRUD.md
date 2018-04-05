@@ -312,6 +312,52 @@ Here is an example of Spring XML configuration in root context
 </bean>
 ```
 
+# Scaffolding
+Scaffolding is a nice feature that simplifies usage of EasyCrud, which is particularly useful when you need CRUD operations but not necessarily need to heavily customize them. 
+
+Scaffolding eliminates the need to manually create:
+* Dao interface
+* Dao class
+* Service interface
+* Service class
+
+Although you don't need to create Service interface you still might choose to because it's simply makes code more readable.
+
+## Setting up
+In order to use scaffolding all  you need to do is:
+1. Register bean `EasyCrudScaffold` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html)) in the context. You can use provided impl `EasyCrudScaffoldImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/impl/EasyCrudScaffoldImpl.html))
+2. Define DTOs
+3. Create class annotated with Spring's `@Configuration` annotation and make sure it get's picked up by Spring
+4. For each service (that you need to be created) you need to specify bean definition
+5. Profit!
+
+Example:
+```java
+@Configuration
+public class MyEasyCrudServices {
+	@Autowired
+	private EasyCrudScaffold easyCrudScaffold;
+	@Autowired
+	private DeviceAuthStrategy deviceAuthStrategy;
+	@Autowired
+	private EnvAuthStrategy envAuthStrategy;
+
+	@Bean
+	public DeviceService deviceService(EventBus eventBus) {
+		return easyCrudScaffold.fromService(
+			DeviceService.class, DeviceService.ENTITY_TYPE_MESSAGE_CODE, "devices",
+			new DeviceValidationStrategyImpl(), deviceAuthStrategy, new EasyCrudWireTapEventBusImpl<>(eventBus));
+	}
+
+	@Bean
+	public EasyCrudService<Long, EnvironmentRow> envService() {
+		return easyCrudScaffold.fromDto(
+			EnvironmentRow.class, "term.environment", "envs", 
+			new EnvValidationStrategy(), envAuthStrategy);
+	}
+}
+```
+
 # REST API Controller
 * EasyCrud provides base implementation for REST API Controller. In order to make use of it you'll need to subclass `EasyCrudRestControllerBase` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.16/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.java))
 * Provided impl is trying to be as automatic as possible, but it still requires some guidance from you
@@ -370,8 +416,12 @@ If you going to use `HasCommonPathVariable` or `HasCommonPathVariables` annotati
 </mvc:annotation-driven>
 ```
 
-# Scaffolding
-TBD
+## Injections
+* In the example above you probably noticed how we passed couple arguments to `fromDto` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html#fromDto-java.lang.Class-java.lang.String-java.lang.String-java.lang.Object...-)) and to `fromService` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/scaffold/api/EasyCrudScaffold.html#fromService-java.lang.Class-java.lang.String-java.lang.String-java.lang.Object...-)) methods. 
+* Last argument in aforementioned methods is a varargs argument, so you can specify none or as many arguments  as you want
+* Scaffolder will try to inject those into Service (now we assuming that service implementation is provided using `EasyCrudServicePluggableImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.html)) impl)
+* All injections like that are performed in a form of `EasyCrudWireTap` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/EasyCrudWireTap.html)) impl.
+* Scaffolder can automatically convert instances of `EasyCrudValidationStrategy`, `EasyCrudPerRowAuthStrategy`, `EasyCrudTableAuthStrategy` to wireTaps.
 
 # Read more
 * [Loading object graphs](https://github.com/skarpushin/summerb/wiki/EasyCrud-Loading-object-graphs)
