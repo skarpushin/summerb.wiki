@@ -321,7 +321,7 @@ Scaffolding eliminates the need to manually create:
 * Service interface
 * Service class
 
-Although you don't need to create Service interface you still might choose to because it's simply makes code more readable.
+Although you don't have to create Service interface you still might choose to because it's simply makes code more readable.
 
 ## Setting up
 In order to use scaffolding all  you need to do is:
