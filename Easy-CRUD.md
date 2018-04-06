@@ -337,20 +337,16 @@ Example:
 public class MyEasyCrudServices {
 	@Autowired
 	private EasyCrudScaffold easyCrudScaffold;
-	@Autowired
-	private DeviceAuthStrategy deviceAuthStrategy;
-	@Autowired
-	private EnvAuthStrategy envAuthStrategy;
 
 	@Bean
-	public DeviceService deviceService(EventBus eventBus) {
+	public DeviceService deviceService(EventBus eventBus, DeviceAuthStrategy deviceAuthStrategy) {
 		return easyCrudScaffold.fromService(
 			DeviceService.class, DeviceService.ENTITY_TYPE_MESSAGE_CODE, "devices",
 			new DeviceValidationStrategyImpl(), deviceAuthStrategy, new EasyCrudWireTapEventBusImpl<>(eventBus));
 	}
 
 	@Bean
-	public EasyCrudService<Long, EnvironmentRow> envService() {
+	public EasyCrudService<Long, EnvironmentRow> envService(EnvAuthStrategy envAuthStrategy) {
 		return easyCrudScaffold.fromDto(
 			EnvironmentRow.class, "term.environment", "envs", 
 			new EnvValidationStrategy(), envAuthStrategy);
