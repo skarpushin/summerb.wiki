@@ -341,7 +341,7 @@ public class MyEasyCrudServices {
 	@Bean
 	public DeviceService deviceService(EventBus eventBus, DeviceAuthStrategy deviceAuthStrategy) {
 		return easyCrudScaffold.fromService(
-			DeviceService.class, DeviceService.ENTITY_TYPE_MESSAGE_CODE, "devices",
+			DeviceService.class, "term.device", "devices",
 			new DeviceValidationStrategyImpl(), deviceAuthStrategy, new EasyCrudWireTapEventBusImpl<>(eventBus));
 	}
 
