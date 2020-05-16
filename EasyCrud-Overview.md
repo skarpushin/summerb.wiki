@@ -30,7 +30,7 @@ Please read below for detailed description of each building block.
 * You can have non-standard field types but then you'll need to customize `RowMapper` which is used by `DAO`
 * There must be no business logic in this class. 
 * When you need to put a reference to other entity then you need to add a field that resembles a foreign key. I.e. if `Document` refers to `User` then `Document` DTO will have field `private long userId`
-* For security reasons it's advised to implement interface `DtoBase` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/common/DtoBase.html)), because then upon deserialization you can limit number of allowed classes (when using construct `Class.forName`)
+* For security reasons it's advised to implement interface `DtoBase` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-utils/latest/org/summerb/utils/DtoBase.html)), because then upon deserialization you can limit number of allowed classes (when using construct `Class.forName`)
 
 ### DTO IDs
 Each DTO used by EasyCrud must implement interface `HasId<?>` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/dto/HasId.html)) to specify what type of id is used.
