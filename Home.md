@@ -1,14 +1,20 @@
-Welcome to the summerb wiki!
+Welcome to the Summerb wiki!
 
-WiKi will be populated on-demand. When someone needs doc for particular aspect of SummerB, let me know.
+Here is a list of "primitives":
+* Utils [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-utils/latest/index.html)
+* i18n [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-i18n/latest/index.html)
+* Validation [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-validation/latest/index.html)
+* Security [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-security/latest/index.html)
+* EasyCrud [article](https://github.com/skarpushin/summerb/wiki/Easy-CRUD) [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/index.html)
 
-TOC:
-* Internationalization: TBD
-* Validation: TBD
-* EasyCrud: [read here](https://github.com/skarpushin/summerb/wiki/Easy-CRUD)
-* Users microservice (and integration with Spring Security): TBD
-* REST-specific Spring Security modules implementation: TBD
-* Email sender microservice: TBD
-* Properties microservice: TBD
-* Articles microservice: TBD
-* Transaction tools (TX-bound caches, TX-bound event dispatching): TBD
+Here is a list of "microservices":
+* Properties [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-properties/latest/index.html)
+* StringTemplate [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-stringtemplate/latest/index.html)
+* Email [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-email/latest/index.html)
+* MiniCMS [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-minicms/latest/index.html)
+* Users [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-users/latest/index.html)
+
+Also there is a set of very opinionated building blocks for web projects:
+* Webboilerplate [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-webboilerplate/latest/index.html)
+
+Maven central: https://mvnrepository.com/artifact/com.github.skarpushin
