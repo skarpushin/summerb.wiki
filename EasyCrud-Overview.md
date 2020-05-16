@@ -91,7 +91,7 @@ public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, Ha
 * EasyCrud DAO is a class that implements `EasyCrudDao` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/EasyCrudDao.html))
 * DAO (Data Access Object) is a layer that communicates with a database. No business logic is expected here. Only pure (de)serialization and storage-dependent code is allowed here
 * EasyCrud assumes usage of a transactional database, like MySQL
-* Base implementation is provided for MySQL ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/EasyCrudDaoMySqlImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/summerb-easycrud/src/main/java/org/summerb/easycrud/impl/EasyCrudDaoMySqlImpl.java)), but you can provide your own impl
+* Base implementation is provided for MySQL ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/mysql/EasyCrudDaoMySqlImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/summerb-easycrud/src/main/java/org/summerb/easycrud/impl/mysql/EasyCrudDaoMySqlImpl.java)), but you can provide your own impl
 * DAO assumes that database schema is already there, there are no facilities to generate database schema automatically.
 
 ### Setting-up DAO
