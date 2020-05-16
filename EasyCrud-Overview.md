@@ -91,7 +91,7 @@ public class DeviceRow implements DtoBase, HasAutoincrementId, HasTimestamps, Ha
 * EasyCrud DAO is a class that implements `EasyCrudDao` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/EasyCrudDao.html))
 * DAO (Data Access Object) is a layer that communicates with a database. No business logic is expected here. Only pure (de)serialization and storage-dependent code is allowed here
 * EasyCrud assumes usage of a transactional database, like MySQL
-* Base implementation is provided for MySQL ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/EasyCrudDaoMySqlImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/impl/EasyCrudDaoMySqlImpl.java)), but you can provide your own impl
+* Base implementation is provided for MySQL ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/EasyCrudDaoMySqlImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/summerb-easycrud/src/main/java/org/summerb/easycrud/impl/EasyCrudDaoMySqlImpl.java)), but you can provide your own impl
 * DAO assumes that database schema is already there, there are no facilities to generate database schema automatically.
 
 ### Setting-up DAO
@@ -129,7 +129,7 @@ In most situations you won't need to customize DAO. But if you need to, you have
 ## Service layer
 * Service is a class that impl `EasyCrudService` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/EasyCrudService.html))
 * This layer is responsible for CRUD workflow. All business logic related to CRUD operations must be triggered from this layer
-* Default implementation of service layer is provided as a part of EasyCrud. See `EasyCrudServicePluggableImpl` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/EasyCrudServicePluggableImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/impl/EasyCrudServicePluggableImpl.java)). 
+* Default implementation of service layer is provided as a part of EasyCrud. See `EasyCrudServicePluggableImpl` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/EasyCrudServicePluggableImpl.html), [src](https://github.com/skarpushin/summerb/blob/master/summerb-easycrud/src/main/java/org/summerb/easycrud/impl/EasyCrudServicePluggableImpl.java)). 
 * You can customize CRUD workflow by using extension mechanism called `EasyCrudWireTap` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/EasyCrudWireTap.html)). In order to use it you need to inject instance of `EasyCrudWireTap` as a value to `EasyCrudServicePluggableImpl#wireTap` property. This is how Validation, Authorization and other business logic can be injected. See [example](https://github.com/skarpushin/summerb/wiki/Easy-CRUD#wiring-it-all-together) below on how it can be configured
 
 ### Setting-up Service
@@ -362,7 +362,7 @@ public class MyEasyCrudServices {
 * Scaffolder can automatically convert instances of `EasyCrudValidationStrategy`, `EasyCrudPerRowAuthStrategy`, `EasyCrudTableAuthStrategy` to wireTaps.
 
 # REST API Controller
-* EasyCrud provides base implementation for REST API Controller. In order to make use of it you'll need to subclass `EasyCrudRestControllerBase` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/rest/EasyCrudRestControllerBase.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/rest/EasyCrudRestControllerBase.java))
+* EasyCrud provides base implementation for REST API Controller. In order to make use of it you'll need to subclass `EasyCrudRestControllerBase` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/rest/EasyCrudRestControllerBase.html), [src](https://github.com/skarpushin/summerb/blob/master/summerb-easycrud/src/main/java/org/summerb/easycrud/rest/EasyCrudRestControllerBase.java))
 * Provided impl is trying to be as automatic as possible, but it still requires some guidance from you
   * You'll need to provide base url path
   * if you have context variables in this path you'll need to
