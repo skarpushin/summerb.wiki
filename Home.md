@@ -5,7 +5,7 @@ Here is a list of "primitives":
 * i18n [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-i18n/latest/index.html)
 * Validation [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-validation/latest/index.html)
 * Security [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-security/latest/index.html)
-* EasyCrud [article](https://github.com/skarpushin/summerb/wiki/Easy-CRUD) [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/index.html)
+* EasyCrud [EasyCrud-Overview] [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/index.html)
 
 Here is a list of "microservices":
 * Properties [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-properties/latest/index.html)
