@@ -10,7 +10,7 @@ Although it provides many features built-in, it allows you to change many (almos
 
 There are 2 ways to how to initialize EasyCrud for a particular DTO (Data Transfer Object):
 1. Initialize each building block manually and wire it all together. This approach gives you maximum control and described in this section. In practice it means you'll have to create several classes, but implementation will be mostly inherited, thus amount of boiler-plate code will be minimized
-2. Other option is to use Scaffolding feature which will do some magic and initialize all building blocks automatically based on minimum input information. This described in section below: [Scaffolding](https://github.com/skarpushin/summerb/wiki/Easy-CRUD#scaffolding)
+2. Other option is to use Scaffolding feature which will do some magic and initialize all building blocks automatically based on minimum input information. This described in section below: [Scaffolding](https://github.com/skarpushin/summerb/wiki/EasyCrud-Overview#scaffolding)
 
 If you want to have maximum control over EasyCrud, you'll need to create several interfaces and classes for each entity:
 * DTO class
