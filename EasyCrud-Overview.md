@@ -123,7 +123,7 @@ NOTE: You need to clarify DTO class by calling `setDtoClass` method in the const
 
 ### Customizing DAO
 In most situations you won't need to customize DAO. But if you need to, you have couple options:
-* Extend `EasyCrudDaoMySqlImpl` to modify it's behavior. Here is [an example](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/microservices/articles/impl/AttachmentDaoExtFilesImpl.java) of how it can be customized (note that pretty much all aspects of the DAO are customized).
+* Extend `EasyCrudDaoMySqlImpl` to modify it's behavior. Here is [an example](https://github.com/skarpushin/summerb/blob/master/summerb-minicms/src/main/java/org/summerb/minicms/impl/AttachmentDaoExtFilesImpl.java) of how it can be customized (note that pretty much all aspects of the DAO are customized).
 * Provide your own impl of `EasyCrudDao`. In this case and IF you're going to use `Query` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/query/Query.html)) you'll need to also provide impl of `QueryToNativeSqlCompiler` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/QueryToNativeSqlCompiler.html))
 
 ## Service layer
