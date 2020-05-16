@@ -14,7 +14,7 @@ Here is a list of "microservices":
 * MiniCMS [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-minicms/latest/index.html)
 * Users [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-users/latest/index.html)
 
-Also there is a set of very opinionated building blocks for web projects:
+Also, there is a set of very opinionated building blocks for web projects:
 * Webboilerplate [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-webboilerplate/latest/index.html)
 
 Maven central: https://mvnrepository.com/artifact/com.github.skarpushin
