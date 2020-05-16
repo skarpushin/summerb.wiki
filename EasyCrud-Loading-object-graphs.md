@@ -1,12 +1,12 @@
 # Loading object graphs
-* Although it's not an O/R-mapping framework EasyCrud has facilities to load object graphs. It's called `DataSetLoader` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/relations/DataSetLoader.html))
+* Although it's not an O/R-mapping framework EasyCrud has facilities to load object graphs. It's called `DataSetLoader` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/relations/DataSetLoader.html))
 * MAJOR guideline behind design of this functionality was to be non-disruptive, thus no changes to DTOs, Service or other parts of EasyCrud required to make it work
-* Instance of the `DataSet` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataSet.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataSet.java)) is populated with all loaded entities.
-* All loaded rows are placed into maps. See `DataTable` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataTable.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataTable.java))
+* Instance of the `DataSet` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/dto/datapackage/DataSet.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataSet.java)) is populated with all loaded entities.
+* All loaded rows are placed into maps. See `DataTable` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/dto/datapackage/DataTable.html), [src](https://github.com/skarpushin/summerb/blob/master/src/summerb/src/main/java/org/summerb/approaches/jdbccrud/api/dto/datapackage/DataTable.java))
 * In order to track one-to-many references you can use `DataTable#backRefs` (any ideas how to make it nicer?)
-* Essential requirement for this mechanism to work is to define references between rows. Use `Ref` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/dto/relations/Ref.html)) for that
-* All `Ref` must be resolvable by instance of `ReferencesRegistry` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/relations/ReferencesRegistry.html)), i.e. you can use simple `ReferencesRegistryPredefinedImpl` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/impl/relations/ReferencesRegistryPredefinedImpl.html))
-* All Services also must be resolvable using impl of `EasyCrudServiceResolver` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/EasyCrudServiceResolver.html)). You can use provided impl `EasyCrudServiceResolverSpringImpl` [javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/impl/EasyCrudServiceResolverSpringImpl.html)
+* Essential requirement for this mechanism to work is to define references between rows. Use `Ref` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/dto/relations/Ref.html)) for that
+* All `Ref` must be resolvable by instance of `ReferencesRegistry` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/relations/ReferencesRegistry.html)), i.e. you can use simple `ReferencesRegistryPredefinedImpl` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/relations/ReferencesRegistryPredefinedImpl.html))
+* All Services also must be resolvable using impl of `EasyCrudServiceResolver` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/EasyCrudServiceResolver.html)). You can use provided impl `EasyCrudServiceResolverSpringImpl` [javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/EasyCrudServiceResolverSpringImpl.html)
 
 ## Using DataSet
 ### Configuring Refs
@@ -52,7 +52,7 @@ List<DeviceRow> deviceRows = EasyCrudDomUtils.buildReferencedObjectsList(
 NOTE:
 * You can specify multiple references to resolve. Notice how `Refs.deviceAssets` is just added as another value to var args array
 * Every time we're referring to entity type we use `messageCode` the very same one that is returned by `EasyCrudService#getEntityTypeMessageCode`
-* When traversing one-to-many relations it's easier to get list of referencees using provided helper method `EasyCrudDomUtils.buildReferencedObjectsList` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/impl/relations/EasyCrudDomUtils.html#buildReferencedObjectsList-org.summerb.approaches.jdbccrud.api.dto.datapackage.DataSet-TSrcDto-org.summerb.approaches.jdbccrud.api.dto.relations.Ref-java.lang.Class-java.util.function.Function-)). It also allows you to convert data before return (in case you want to build DOM from DTOs)
+* When traversing one-to-many relations it's easier to get list of referencees using provided helper method `EasyCrudDomUtils.buildReferencedObjectsList` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/impl/relations/EasyCrudDomUtils.html#buildReferencedObjectsList-org.summerb.approaches.jdbccrud.api.dto.datapackage.DataSet-TSrcDto-org.summerb.approaches.jdbccrud.api.dto.relations.Ref-java.lang.Class-java.util.function.Function-)). It also allows you to convert data before return (in case you want to build DOM from DTOs)
 
 ## Using Domain Object Model
 Why?
@@ -63,7 +63,7 @@ In order to make it work you need to:
 1. Create classes which will represent your DOM structure
 2. Each DOM class must extend corresponding DTO class
 3. Add fields to DOM classes which will represent references
-4. Use `DomLoader` ([javadoc](https://static.javadoc.io/com.github.skarpushin/summerb/2.5.18/org/summerb/approaches/jdbccrud/api/relations/DomLoader.html)) to load and populate DOM
+4. Use `DomLoader` ([javadoc](https://www.javadoc.io/doc/com.github.skarpushin/summerb-easycrud/latest/org/summerb/easycrud/api/relations/DomLoader.html)) to load and populate DOM
 
 Example:
 ```java
